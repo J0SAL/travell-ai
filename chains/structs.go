@@ -1,9 +1,11 @@
 package chains
 
-import uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
+import (
+	"github.com/google/uuid"
+)
 
 type Vacation struct {
-	Id int		uuid.UUID `json:"id"`
-	Completed 	bool	`json:"completed"`
-	Idea		string	`json:"idea"`
+	Id int		uuid.UUID 	`json:"id"`
+	Completed 	bool		`json:"completed"`
+	Idea		string		`json:"idea"`
 }

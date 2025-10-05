@@ -1,6 +1,8 @@
 package routes
 
-import uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
+import (
+	"github.com/google/uuid"
+)
 
 // getting user input for vacation idea generation
 type GenerateVacationIdeaRequest struct {
