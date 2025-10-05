@@ -6,10 +6,11 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"os"
 
 	"github.com/google/uuid"
 	"github.com/tmc/langchaingo/llms"
-	"github.com/tmc/langchaingo/llms/openai"
+	"github.com/tmc/langchaingo/llms/googleai"
 	"github.com/tmc/langchaingo/prompts"
 	"golang.org/x/exp/slices"
 )
@@ -35,10 +36,19 @@ func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies
 	}
 	Vacations = append(Vacations, v)
 	ctx := context.Background()
-	llm, err := openai.New()
+	apiKey := os.Getenv("GOOGLE_API_KEY")
+	log.Println("GOOGLE_API_KEY:", apiKey)
+	if apiKey == "" {
+		log.Printf("GOOGLE_API_KEY environment variable not set")
+	}
+	llm, err := googleai.New(
+		ctx, 
+		googleai.WithAPIKey(apiKey),
+		googleai.WithDefaultModel("models/gemini-2.0-flash-lite-001"),
+	)
 
 	if err != nil {
-		log.Printf("failed to create OpenAI client: %v", err)
+		log.Printf("failed to create Googleai client: %v", err)
 		return
 	}
 
@@ -74,7 +84,7 @@ func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies
 
 	completion, err := llm.GenerateContent(ctx, content)
 	if err != nil {
-		log.Printf("failed to generate content: %v", err)
+		log.Printf("failed to generate content %v", err)
 		return
 	}
 
