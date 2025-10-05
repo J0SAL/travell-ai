@@ -3,22 +3,26 @@ package chains
 
 import (
 	"log"
+	"context"
+	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/tmc/langchaingo/llms"
 	"github.com/tmc/langchaingo/llms/openai"
 	"github.com/tmc/langchaingo/prompts"
+	"golang.org/x/exp/slices"
 )
 var Vacations []*Vacation
 
 func GetVacationFromDb(id uuid.UUID) (Vacation, error) {
-	idx := slices.IndexFunc(vacations, func(v *Vacation) bool {
+	idx := slices.IndexFunc(Vacations, func(v *Vacation) bool {
 		return v.Id == id
 	})
 	if idx == -1 {
 		return Vacation{}, errors.New("vacation idea not found")
 	}
-	return *vacations[idx], nil
+	return *Vacations[idx], nil
 }
 
 func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies []string){
@@ -34,27 +38,27 @@ func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies
 	llm, err := openai.New()
 
 	if err != nil {
-		log.Fatalf("failed to create OpenAI client: %v", err)
+		log.Printf("failed to create OpenAI client: %v", err)
 		return
 	}
 
 	system_message_prompt_string := "You are a travel agent that will help me create a vacation idea \n" +
-		"I will provide you with my budget and hobbies \n" +
+		"I will provide you with season, my budget and hobbies \n" +
 		"My favorite season is {{.season}}. \n" +
 		"My hobbies are {{.hobbies}}. \n" +
 		"My budget is {{.budget}} dollars. \n"
 
-	system_message_prompt := promps.NewSystemMessagePromptTemplate(system_message_prompt_string, []string{"season", "hobbies", "budget"})
+	system_message_prompt := prompts.NewSystemMessagePromptTemplate(system_message_prompt_string, []string{"season", "hobbies", "budget"})
 	
 	human_message := "write a travel itenerary for me"
 	human_message_prompt := prompts.NewHumanMessagePromptTemplate(human_message, []string{})
 
-	chat_prompt := prompts.NewChatPromptTemplate([]prompts.MessageFomrmatter{system_message_prompt, human_message_prompt})
+	chat_prompt := prompts.NewChatPromptTemplate([]prompts.MessageFormatter{system_message_prompt, human_message_prompt})
 
 	vals := map[string]any{
 		"season": season,
-		"hobbies": string.Join(hobbies, ", "),
 		"budget": budget,
+		"hobbies": strings.Join(hobbies, ", "),
 	}
 
 	msgs, err := chat_prompt.FormatMessages(vals)
@@ -63,9 +67,9 @@ func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies
 		return
 	}
 
-	content := llms.MessageContent{
-		llms.TextParts(msgs[0].GetType, msgs[0].GetContent()),
-		llms.TextParts(msgs[1].GetType, msgs[0].GetContent()),
+	content := []llms.MessageContent{
+		llms.TextParts(msgs[0].GetType(), msgs[0].GetContent()),
+		llms.TextParts(msgs[1].GetType(), msgs[1].GetContent()),
 	}
 
 	completion, err := llm.GenerateContent(ctx, content)

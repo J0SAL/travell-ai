@@ -2,7 +2,7 @@ package routes
 
 import (
 	"net/http"
-	"langchaingo/chains"
+	"github.com/j0sal/langchaingo/chains"
 	
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -49,14 +49,13 @@ func GetVacationRouter(router *gin.Engine) *gin.Engine{
 
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-			return
 		} else {
 			resp, err := getVacation(id)
 			if err != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get vacation idea"})
-				return
+			}else{
+				c.JSON(http.StatusOK, resp)
 			}
-			c.JSON(http.StatusOK, resp)
 		}
 	})
 	return router

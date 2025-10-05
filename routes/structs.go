@@ -13,12 +13,12 @@ type GenerateVacationIdeaRequest struct {
 
 // response after generating vacation idea
 type GenerateVacationIdeaResponse struct {
-	Id 			uuit.UUID	`json:"id"`
+	Id 			uuid.UUID	`json:"id"`
 	Completed 	bool		`json:"completed"`
 }
 
 type GetVacationIdeaReposnse struct {
-	Id 			uuit.UUID 	`json:"id"`
+	Id 			uuid.UUID 	`json:"id"`
 	Completed 	bool		`json:"completed"`
 	Idea		string		`json:"idea"`
 }
