@@ -12,7 +12,13 @@ import (
 var Vacations []*Vacation
 
 func GetVacationFromDb(id uuid.UUID) (Vacation, error) {
-
+	idx := slices.IndexFunc(vacations, func(v *Vacation) bool {
+		return v.Id == id
+	})
+	if idx == -1 {
+		return Vacation{}, errors.New("vacation idea not found")
+	}
+	return *vacations[idx], nil
 }
 
 func GenerateVacationIdeaChange(id uuid.UUID, budget int, season string, hobbies []string){

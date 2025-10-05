@@ -2,6 +2,8 @@ package routes
 
 import (
 	"net/http"
+
+	"langchaingo/chains"
 	
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -9,6 +11,7 @@ import (
 
 func generateVacation(r GenerateVacationIdeaRequest) GenerateVacationIdeaResponse {
 	id := uuid.New()
+	go chains.
 }
 
 func getVacation(id uuid.UUID) (GetVacationIdeaReposnse, error) {
