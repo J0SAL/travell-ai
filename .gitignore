@@ -1,0 +1,25 @@
+# Binaries and compiled output
+*.exe
+*.bin
+*.out
+*.test
+*/tmp
+
+# Go build cache
+.cache/go-build/
+
+# IDE/Editor specific
+.idea/
+.vscode/
+*.swp
+*.bak
+
+# Operating System specific
+.DS_Store
+Thumbs.db
+
+# Dependency management (if not using Go Modules or if you want to ignore specific vendor files)
+# vendor/ 
+
+# Logs and other generated files
+*.log
